@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No Hesi Game</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        #canvas {
+            border: 1px solid black;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas" width="800" height="600"></canvas>
+    <script>
+        // Get the canvas element
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set the canvas dimensions
+        canvas.width = 800;
+        canvas.height = 600;
+
+        // Define the player's car
+        const playerCar = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            width: 50,
+            height: 50,
+            speed: 5,
+            direction: 'up'
+        };
+
+        // Define the traffic and obstacles
+        const traffic = [];
+        for (let i = 0; i < 10; i++) {
+            traffic.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                width: 50,
+                height: 50,
+                speed: Math.random() * 2 + 1,
+                direction: Math.random() < 0.5 ? 'up' : 'down'
+            });
+        }
+
+        // Define the obstacles
+        const obstacles = [];
+        for (let i = 0; i < 5; i++) {
+            obstacles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                width: 50,
+                height: 50
+            });
+        }
+
+        // Draw the game
+        function draw() {
+            // Clear the canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw the player's car
+            ctx.fillStyle = 'blue';
+            ctx.fillRect(playerCar.x, playerCar.y, playerCar.width, playerCar.height);
+
+            // Draw the traffic
+            ctx.fillStyle = 'red';
+            for (let i = 0; i < traffic.length; i++) {
+                ctx.fillRect(traffic[i].x, traffic[i].y, traffic[i].width, traffic[i].height);
+            }
+
+            // Draw the obstacles
+            ctx.fillStyle = 'green';
+            for (let i = 0; i < obstacles.length; i++) {
+                ctx.fillRect(obstacles[i].x, obstacles[i].y, obstacles[i].width, obstacles[i].height);
+            }
+        }
+
+        // Update the game
+        function update() {
+            // Move the player's car
+            if (playerCar.direction === 'up') {
+                playerCar.y -= playerCar.speed;
+            } else if (playerCar.direction === 'down') {
+                playerCar.y += playerCar.speed;
+            } else if (playerCar.direction === 'left') {
+                playerCar.x -= playerCar.speed;
+            } else if (playerCar.direction === 'right') {
+                playerCar.x += playerCar.speed;
+            }
+
+            // Move the traffic
+            for (let i = 0; i < traffic.length; i++) {
+                if (traffic[i].direction === 'up') {
+                    traffic[i].y -= traffic[i].speed;
+                } else if (traffic[i].direction === 'down') {
+                    traffic[i].y += traffic[i].speed;
+                }
+            }
+
+            // Check for collisions
+            for (let i = 0; i < traffic.length; i++) {
+                if (checkCollision(playerCar, traffic[i])) {
+                    alert('Game Over');
+                    return;
+                }
+            }
+
+            for (let i = 0; i < obstacles.length; i++) {
+                if (checkCollision(playerCar, obstacles[i])) {
+                    alert('Game Over');
+                    return;
+                }
+            }
+        }
+
+        // Check for collisions
+        function checkCollision(obj1, obj2) {
+            if (obj1.x + obj1.width > obj2.x &&
+                obj1.x < obj2.x + obj2.width &&
+                obj1.y + obj1.height > obj2.y &&
+                obj1.y < obj2.y + obj2
